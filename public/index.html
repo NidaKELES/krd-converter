@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRD Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f6f8fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    h1 {
+      color: #333;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      width: 250px;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      width: 300px;
+      text-align: left;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>KRD Converter</h1>
+  <input type="text" id="codeInput" placeholder="Kod giriniz..." />
+  <button onclick="convertCode()">Dönüştür</button>
+  <div id="result"></div>
+
+  <script>
+    async function convertCode() {
+      const code = document.getElementById('codeInput').value.trim();
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '';
+
+      if (!code) {
+        resultDiv.innerHTML = '<p class="error">Lütfen bir kod giriniz.</p>';
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/convert?q=${code}`);
+        if (!response.ok) {
+          const data = await response.json();
+          resultDiv.innerHTML = `<p class="error">${data.message}</p>`;
+          return;
+        }
+        const data = await response.json();
+        resultDiv.innerHTML = `
+          <div class="result">
+            <p><strong>Girdi Firma:</strong> ${data.input_company}</p>
+            <p><strong>Girdi Kod:</strong> ${data.input_code}</p>
+            <hr>
+            <p><strong>Çıktı Firma:</strong> ${data.output_company}</p>
+            <p><strong>Çıktı Kod:</strong> ${data.output_code}</p>
+          </div>
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = `<p class="error">Bağlantı hatası: ${err.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
